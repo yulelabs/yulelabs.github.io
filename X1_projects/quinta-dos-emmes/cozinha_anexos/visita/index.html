@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cozinha pequena · visita (rascunho)</title>
+<style>
+:root{--t:#1c1e1f;--m:#5d6365;--p:#fffffff0;--l:#d9dcdc;--a:#1d5c4d}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#cfd2d2;color:var(--t);font:15px/1.4 system-ui,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+#c{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}#c.arr{cursor:grabbing}
+.pn{background:var(--p);border-radius:8px;box-shadow:0 1px 8px #0003}
+#sitio{position:fixed;left:16px;top:16px;padding:10px 14px;pointer-events:none}
+#sitio b{display:block;font-size:17px;font-weight:600}#sitio span{color:var(--m);font-size:13px}
+#topo{position:fixed;right:16px;top:16px;display:flex;gap:8px}#abrir,#inicio{min-height:44px;padding:0 18px;font-weight:600;display:flex;align-items:center}#inicio{color:inherit;text-decoration:none}#inicio:hover{color:var(--a)}
+#mapa{position:fixed;left:16px;bottom:16px;width:min(280px,46vw);padding:8px}#mapa svg{display:block;width:100%;height:auto}
+.q{cursor:pointer}.q circle{fill:#fff;stroke:var(--a);stroke-width:.05}.q:hover circle,.q.aq circle{fill:var(--a)}.q:focus-visible{outline:none}.q:focus-visible circle{stroke-width:.12}
+#marcas button{position:fixed;left:0;top:0;width:max-content;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;will-change:transform}
+#marcas i{width:46px;height:24px;border-radius:50%;border:4px solid #fff;background:#1d5c4d80;box-shadow:0 1px 6px #0007}
+#marcas .alto i{width:28px;height:28px}
+#marcas button:hover i{background:var(--a)}
+#marcas .so{opacity:0}#marcas button:hover .so,#marcas button:focus-visible .so{opacity:1}#marcas button:hover{z-index:1}
+#marcas span{padding:2px 8px;border-radius:5px;background:var(--p);font-size:13px}
+#aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 16px;pointer-events:none}
+#gal{position:fixed;inset:0;background:#e9ebeb;overflow:auto;padding:20px;z-index:5}
+#gal header,#ver footer{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#gal h1{font-size:22px;margin:0;font-weight:600}
+.bt{min-height:44px;padding:0 16px;border-radius:8px;background:#fff;font-weight:600}.bt.v{background:var(--a);color:#fff}
+#grelha{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:18px;margin-top:18px}
+#grelha button{padding:0;text-align:left}#grelha img{display:block;width:100%;aspect-ratio:16/9;border-radius:6px;margin-bottom:6px}
+#ver{position:fixed;inset:0;background:#e9ebeb;z-index:6;display:flex;flex-direction:column;gap:12px;padding:16px}
+#ver img{flex:1;min-height:0;width:100%;object-fit:contain}
+@media(max-width:600px){#sitio span{display:none}#marcas span{font-size:12px}#aviso{bottom:auto;top:124px;width:max-content;max-width:92vw}#topo{flex-direction:column;align-items:stretch}#abrir,#inicio{justify-content:center}}
+</style></head><body>
+<canvas id="c" tabindex="0" aria-label="Vista da cozinha a 360 graus. Arraste ou use as setas para olhar em volta."></canvas>
+<div id="marcas"></div>
+<div id="sitio" class="pn"><b id="nome"></b><span>Arraste para olhar. Clique num círculo para ir até lá.</span></div>
+<nav id="topo"><a id="inicio" class="pn" href="../../index.html"><span aria-hidden="true">‹&nbsp;</span>Projetos</a><button id="abrir" class="pn">Imagens</button></nav>
+<div id="mapa" class="pn"></div>
+<div id="aviso" class="pn" role="status">A carregar…</div>
+<section id="gal" hidden><header><h1>Imagens da cozinha pequena (rascunho, precisa de retificação)</h1><button class="bt v" id="fechar">Voltar à visita</button></header><div id="grelha"></div></section>
+<section id="ver" hidden><img id="foto" alt=""><footer><b id="leg"></b><div><button class="bt" id="ant">Anterior</button> <button class="bt" id="seg">Seguinte</button> <button class="bt" id="ir">Ir para este sítio</button> <button class="bt v" id="fv">Fechar</button></div></footer></section>
+<script src="dados.js"></script>
+<script>
+const $=s=>document.querySelector(s),cv=$('#c'),PT=DADOS.pontos,OLHO=1.6,calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let yaw=0,pit=-.12,fov=1.15,at=null,mix=1,zoom=0,sujo=true,pedido=0;
+// ---- imagem 360 em WebGL, sem bibliotecas
+const g=cv.getContext('webgl2');if(!g)$('#aviso').textContent='Este navegador não consegue mostrar a visita a 360°. As imagens continuam disponíveis no botão «Imagens».';
+let U={},tA,tB;
+if(g){const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,s);g.compileShader(o);return o},p=g.createProgram();
+g.attachShader(p,sh(g.VERTEX_SHADER,`#version 300 es
+out vec2 q;void main(){q=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(q,0,1);}`));
+g.attachShader(p,sh(g.FRAGMENT_SHADER,`#version 300 es
+precision highp float;in vec2 q;out vec4 o;uniform sampler2D a,b;uniform vec3 f,r,u;uniform vec2 k;uniform float m;
+void main(){vec3 d=normalize(f+r*q.x*k.x+u*q.y*k.y);vec2 t=vec2(atan(d.x,-d.z)/6.2831853+.5,.5-asin(d.y)/3.1415927);
+o=vec4(mix(textureLod(a,t,0.).rgb,textureLod(b,t,0.).rgb,m),1);}`));
+g.linkProgram(p);g.useProgram(p);for(const n of 'abfrukm')U[n]=g.getUniformLocation(p,n);g.uniform1i(U.a,0);g.uniform1i(U.b,1);}
+function textura(im){const t=g.createTexture(),max=g.getParameter(g.MAX_TEXTURE_SIZE);let s=im;
+ if(im.width>max){s=document.createElement('canvas');s.width=max;s.height=max/2;s.getContext('2d').drawImage(im,0,0,max,max/2);}
+ g.bindTexture(g.TEXTURE_2D,t);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,s);
+ g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.REPEAT);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);return t;}
+// ---- panoramas, carregados quando são precisos
+const cache={},espera={};window.PANORAMA=(id,src)=>espera[id](src);
+const pano=id=>cache[id]??=new Promise((ok,mal)=>{espera[id]=src=>{const i=new Image;i.onload=()=>ok(i);i.onerror=mal;i.src=src;};
+ const s=document.createElement('script');s.src='panoramas/'+id+'.js';s.onerror=()=>{delete cache[id];mal();};document.head.append(s);});
+const rumo=(p,o)=>Math.atan2(o[0]-p.x,p.z-o[1]);
+async function ir(id,olhar){const p=PT.find(q=>q.id===id);if(!g)return;const n=++pedido,av=setTimeout(()=>{$('#aviso').textContent='A carregar…';$('#aviso').hidden=false;},150);
+ let im;try{im=await pano(id);}catch{clearTimeout(av);if(n===pedido){$('#aviso').textContent='Não foi possível carregar este sítio.';$('#aviso').hidden=false;}return;}
+ clearTimeout(av);if(n!==pedido)return;$('#aviso').hidden=true;
+ const t=textura(im);if(tA&&tA!==tB)g.deleteTexture(tA);tA=tB||t;tB=t;
+ if(olhar||!at){yaw=rumo(p,olhar||p.olhar);pit=-.12;}
+ at=p;$('#nome').textContent=p.nome;mix=calmo||tA===tB?1:0;marcas();mapa();sujo=true;
+ for(const q of PT)if(q!==p)setTimeout(()=>pano(q.id).catch(()=>{}),1500);}
+// ---- círculos para mudar de sítio
+const atravessa=(a,b)=>{if((a.x-3.3)*(b.x-3.3)>=0)return false;return a.z+(b.z-a.z)*(3.3-a.x)/(b.x-a.x)<3.1;};
+let bts=[];
+function marcas(){$('#marcas').textContent='';bts=PT.filter(p=>p!==at).map(p=>{const b=document.createElement('button'),d=Math.hypot(p.x-at.x,p.z-at.z),h=atravessa(at,p)?1.15:Math.max(0,OLHO-.42*d),alto=h>.3;b.className=alto?'alto':'';
+ const i=document.createElement('i'),s=document.createElement('span');s.textContent=p.nome;b.append(i,s);b.onclick=()=>ir(p.id);$('#marcas').append(b);return{b,p,h,s,d};}).sort((a,b)=>a.d-b.d);}
+// ---- planta
+function mapa(){const R=(r,c)=>`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" ${c}/>`,W=DADOS.largura,H=DADOS.fundo;
+ $('#mapa').innerHTML=`<svg viewBox="-.2 -.2 ${W+.4} ${H+.4}" role="group" aria-label="Planta: escolha um sítio">`+R([-.12,-.12,W+.24,H+.24],'fill="#4a5052"')+R([0,0,W,H],'fill="#f4f5f5"')+
+ DADOS.vaos.map(r=>R(r,'fill="#b9d5e0"')).join('')+(DADOS.portas||[]).map(r=>R(r,r[4]==='vao'?'fill="#ffffff"':r[4]==='branca'?'fill="#e2e3e0" stroke="#8d9496" stroke-width=".02"':'fill="#c8945a"')).join('')+DADOS.moveis.map(r=>R(r,'fill="#d5d9d9" stroke="#8d9496" stroke-width=".025"')).join('')+
+ `<path id="cone" d="M0 0L-.75 -1.3A1.5 1.5 0 0 1 .75 -1.3Z" fill="#1d5c4d" opacity=".28"/>`+
+ PT.map(p=>`<g class="q${p===at?' aq':''}" data-p="${p.id}" tabindex="0" role="button" aria-label="${p.nome}"><title>${p.nome}</title><circle cx="${p.x}" cy="${p.z}" r=".4" style="fill:transparent;stroke:none"/><circle cx="${p.x}" cy="${p.z}" r=".17"/></g>`).join('')+'</svg>';}
+const daMapa=e=>{const q=e.target.closest('.q');if(q&&q.dataset.p!==at?.id)ir(q.dataset.p);};
+$('#mapa').onclick=daMapa;$('#mapa').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();daMapa(e);}};
+// ---- desenho
+const teclas=new Set;let antes=0;
+function quadro(t){requestAnimationFrame(quadro);const dt=Math.min(.05,(t-antes)/1000);antes=t;if(!g||!at)return;
+ const v=1.3*dt;if(teclas.has('ArrowLeft')||teclas.has('a')){yaw-=v;sujo=true;}if(teclas.has('ArrowRight')||teclas.has('d')){yaw+=v;sujo=true;}
+ if(mix<1){mix=Math.min(1,mix+dt/.65);sujo=true;}if(!sujo)return;sujo=false;
+ pit=Math.max(-1.35,Math.min(1.35,pit));const w=cv.clientWidth,h=cv.clientHeight,dp=Math.min(devicePixelRatio,2);
+ if(cv.width!==Math.round(w*dp)||cv.height!==Math.round(h*dp)){cv.width=Math.round(w*dp);cv.height=Math.round(h*dp);}
+ const e=mix*mix*(3-2*mix),F=fov*(1-.14*Math.sin(Math.PI*e)),ky=Math.tan(F/2)*(w<h?1.15:1),kx=ky*w/h,sy=Math.sin(yaw),cy=Math.cos(yaw),sp=Math.sin(pit),cp=Math.cos(pit);
+ const f=[sy*cp,sp,-cy*cp],r=[cy,0,sy],u=[-sy*sp,cp,cy*sp],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ g.viewport(0,0,cv.width,cv.height);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,tA);g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,tB);
+ g.uniform3fv(U.f,f);g.uniform3fv(U.r,r);g.uniform3fv(U.u,u);g.uniform2f(U.k,kx,ky);g.uniform1f(U.m,e);g.drawArrays(g.TRIANGLES,0,3);
+ const ocup=[];for(const {b,p,h:al,s} of bts){const d=[p.x-at.x,al-OLHO,p.z-at.z],z=dot(d,f),X=dot(d,r)/z/kx,Y=dot(d,u)/z/ky,on=mix>.6&&z>.05&&Math.abs(X)<1.05&&Math.abs(Y)<1.05;
+  b.style.visibility=on?'visible':'hidden';if(on)b.style.transform=`translate(${(X+1)/2*w}px,${(1-Y)/2*h}px) translate(-50%,-18px)`;
+  if(on){const x=(X+1)/2*w,y=(1-Y)/2*h,L=s.textContent.length*4+12,livre=!ocup.some(o=>Math.abs(o[0]-x)<o[2]+L&&Math.abs(o[1]-y)<44);s.className=livre?'':'so';if(livre)ocup.push([x,y,L]);}}
+ $('#cone')?.setAttribute('transform',`translate(${at.x} ${at.z}) rotate(${yaw*180/Math.PI})`);}
+requestAnimationFrame(quadro);addEventListener('resize',()=>sujo=true);
+// ---- rato, dedos e teclado
+const ds=new Map;let dist=0;const zoomar=k=>{fov=Math.max(.5,Math.min(1.5,fov*k));sujo=true;};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);ds.set(e.pointerId,[e.clientX,e.clientY]);dist=0;cv.classList.add('arr');};
+cv.onpointermove=e=>{const a=ds.get(e.pointerId);if(!a)return;if(ds.size===1){const k=fov/cv.clientHeight;yaw-=(e.clientX-a[0])*k;pit+=(e.clientY-a[1])*k;sujo=true;}
+ ds.set(e.pointerId,[e.clientX,e.clientY]);if(ds.size===2){const [p,q]=[...ds.values()],n=Math.hypot(p[0]-q[0],p[1]-q[1]);if(dist)zoomar(dist/n);dist=n;}};
+cv.onpointerup=cv.onpointercancel=e=>{ds.delete(e.pointerId);dist=0;if(!ds.size)cv.classList.remove('arr');};
+cv.addEventListener('wheel',e=>{e.preventDefault();zoomar(Math.exp(e.deltaY*.001));},{passive:false});
+function andar(s){if(!at)return;const c=PT.filter(p=>p!==at).map(p=>{const a=rumo(at,[p.x,p.z])-yaw-(s<0?Math.PI:0);return{p,a:Math.abs(Math.atan2(Math.sin(a),Math.cos(a))),d:Math.hypot(p.x-at.x,p.z-at.z)};}).filter(o=>o.a<.8).sort((a,b)=>a.d*(1+a.a)-b.d*(1+b.a))[0];if(c)ir(c.p.id);}
+addEventListener('keydown',e=>{if(!$('#ver').hidden){if(e.key==='Escape')fecharFoto();if(e.key==='ArrowRight')foto(n+1);if(e.key==='ArrowLeft')foto(n-1);return;}
+ if(!$('#gal').hidden){if(e.key==='Escape')fecharGal();return;}
+ const k=e.key.length===1?e.key.toLowerCase():e.key;if(k==='ArrowUp'||k==='w'){if(!e.repeat)andar(1);}else if(k==='ArrowDown'||k==='s'){if(!e.repeat)andar(-1);}else teclas.add(k);});
+addEventListener('keyup',e=>teclas.delete(e.key.length===1?e.key.toLowerCase():e.key));addEventListener('blur',()=>teclas.clear());
+// ---- galeria
+let n=0;const IM=DADOS.imagens;
+IM.forEach((m,i)=>{const b=document.createElement('button');b.innerHTML=`<img src="imagens/${m.f}_mini.jpg" alt="">${m.t}`;b.onclick=()=>foto(i);$('#grelha').append(b);});
+function foto(i){n=(i+IM.length)%IM.length;$('#foto').src=`imagens/${IM[n].f}.jpg`;$('#foto').alt=$('#leg').textContent=IM[n].t;if($('#ver').hidden){$('#ver').hidden=false;$('#fv').focus();}}
+const fecharFoto=()=>{$('#ver').hidden=true;$('#grelha').children[n].focus();},fecharGal=()=>{$('#gal').hidden=true;$('#abrir').focus();};
+$('#abrir').onclick=()=>{teclas.clear();$('#gal').hidden=false;$('#fechar').focus();};$('#fechar').onclick=fecharGal;$('#fv').onclick=fecharFoto;$('#ant').onclick=()=>foto(n-1);$('#seg').onclick=()=>foto(n+1);
+$('#ir').onclick=()=>{$('#ver').hidden=$('#gal').hidden=true;cv.focus();ir(IM[n].ponto,IM[n].olhar);};
+ir(PT[0].id);
+</script></body></html>
