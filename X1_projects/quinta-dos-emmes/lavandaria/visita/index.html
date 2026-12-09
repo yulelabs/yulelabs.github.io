@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lavandaria · visita</title>
+<title>Lavandaria · visita (rascunho)</title>
 <style>
 :root{--t:#1c1e1f;--m:#5d6365;--p:#fffffff0;--l:#d9dcdc;--a:#1d5c4d}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -10,7 +10,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #c{position:fixed;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}#c.arr{cursor:grabbing}
 .pn{background:var(--p);border-radius:8px;box-shadow:0 1px 8px #0003}
 #sitio{position:fixed;left:16px;top:16px;padding:10px 14px;pointer-events:none}
-#sitio b{display:block;font-size:17px;font-weight:600}#sitio span{color:var(--m);font-size:13px}
+#sitio b{display:block;font-size:17px;font-weight:600}#sitio em{display:block;font-style:normal;font-size:12px;font-weight:600;color:#8f2418}#sitio span{color:var(--m);font-size:13px}
 #topo{position:fixed;right:16px;top:16px;display:flex;gap:8px}#abrir,#inicio{min-height:44px;padding:0 18px;font-weight:600;display:flex;align-items:center}#inicio{color:inherit;text-decoration:none}#inicio:hover{color:var(--a)}
 #mapa{position:fixed;left:16px;bottom:16px;width:min(280px,46vw);padding:8px}#mapa svg{display:block;width:100%;height:auto}
 .q{cursor:pointer}.q circle{fill:#fff;stroke:var(--a);stroke-width:.05}.q:hover circle,.q.aq circle{fill:var(--a)}.q:focus-visible{outline:none}.q:focus-visible circle{stroke-width:.12}
@@ -33,11 +33,11 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 </style></head><body>
 <canvas id="c" tabindex="0" aria-label="Vista da lavandaria a 360 graus. Arraste ou use as setas para olhar em volta."></canvas>
 <div id="marcas"></div>
-<div id="sitio" class="pn"><b id="nome"></b><span>Arraste para olhar. Clique num círculo para ir até lá.</span></div>
+<div id="sitio" class="pn"><b id="nome"></b><span>Arraste para olhar. Clique num círculo para ir até lá.</span><em>Rascunho, precisa de retificação · só para orçamentação</em></div>
 <nav id="topo"><a id="inicio" class="pn" href="../../index.html"><span aria-hidden="true">‹&nbsp;</span>Projetos</a><button id="abrir" class="pn">Imagens</button></nav>
 <div id="mapa" class="pn"></div>
 <div id="aviso" class="pn" role="status">A carregar…</div>
-<section id="gal" hidden><header><h1>Imagens da lavandaria</h1><button class="bt v" id="fechar">Voltar à visita</button></header><div id="grelha"></div></section>
+<section id="gal" hidden><header><h1>Imagens da lavandaria (rascunho, precisa de retificação)</h1><button class="bt v" id="fechar">Voltar à visita</button></header><div id="grelha"></div></section>
 <section id="ver" hidden><img id="foto" alt=""><footer><b id="leg"></b><div><button class="bt" id="ant">Anterior</button> <button class="bt" id="seg">Seguinte</button> <button class="bt" id="ir">Ir para este sítio</button> <button class="bt v" id="fv">Fechar</button></div></footer></section>
 <script src="dados.js"></script>
 <script>
