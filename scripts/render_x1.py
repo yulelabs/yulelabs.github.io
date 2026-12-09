@@ -3,7 +3,7 @@
 Usage:
   blender -b --factory-startup -P scripts/render_x1.py -- <scene> <out.png> [samples]
 
-Scenes: hero, code, counsel, space, ground
+Scenes: hero, hero_land (no seed: the page draws a live one), code, counsel, space, ground
 Post-processing (glow, WebP) is done by scripts/post_x1.py.
 """
 import math
@@ -14,6 +14,7 @@ import numpy as np
 
 ICE = (0.49, 0.97, 1.0)
 SEED = (0.08, 0.85, 1.0)  # saturated so the hue survives AgX
+HERO_SEED = (1.8, 15, 3.4)
 WARM = (1.0, 0.78, 0.55)
 
 argv = sys.argv[sys.argv.index("--") + 1:]
@@ -171,7 +172,7 @@ def fade_colors(xyz, near, far, base=(0.92, 0.94, 0.96)):
 
 
 # ---------------------------------------------------------------- scenes
-def hero():
+def hero(with_seed=True):
     reset((2560, 1440))
     hills = lambda X, Y: (0.55 * np.sin(X * 0.21 + 1.3) * np.cos(Y * 0.17)
                           + 0.35 * np.sin(X * 0.53 + Y * 0.31)
@@ -180,11 +181,21 @@ def hero():
     xyz = terrain(440, 260, 34, 60, hills)
     col = fade_colors(xyz, 2, 60)
     points("land", xyz, np.full(len(xyz), 0.011), col, emission_by_attr("pt", 0.9))
-    seed_mat = emission("seed", SEED, 2.6)
-    sphere((1.8, 15, 3.4), 0.16, seed_mat)
-    ring((1.8, 15, 3.4), 0.9, 0.0035, emission("orbit", ICE, 2.2), rot=(math.radians(74), math.radians(-12), 0))
-    ring((1.8, 15, 3.4), 1.55, 0.0025, emission("orbit2", ICE, 0.9), rot=(math.radians(68), math.radians(18), 0))
-    camera((0, -4.5, 2.6), (0.6, 18, 1.6), lens=32, fstop=2.2, focus=19.5)
+    if with_seed:
+        seed_mat = emission("seed", SEED, 2.6)
+        sphere(HERO_SEED, 0.16, seed_mat)
+        ring(HERO_SEED, 0.9, 0.0035, emission("orbit", ICE, 2.2), rot=(math.radians(74), math.radians(-12), 0))
+        ring(HERO_SEED, 1.55, 0.0025, emission("orbit2", ICE, 0.9), rot=(math.radians(68), math.radians(18), 0))
+    cam = camera((0, -4.5, 2.6), (0.6, 18, 1.6), lens=32, fstop=2.2, focus=19.5)
+    # Report where the seed lands in the frame: the web page places its live seed there.
+    from bpy_extras.object_utils import world_to_camera_view
+    import mathutils
+    sc = bpy.context.scene
+    bpy.context.view_layer.update()
+    c = world_to_camera_view(sc, cam, mathutils.Vector(HERO_SEED))
+    for r in (0.16, 0.9, 1.55):
+        e = world_to_camera_view(sc, cam, mathutils.Vector(HERO_SEED) + mathutils.Vector((r, 0, 0)))
+        print("SEED_PROJ r=%.2f x=%.4f y=%.4f rad_w=%.4f" % (r, c.x, 1 - c.y, e.x - c.x))
 
 
 def code():
@@ -255,6 +266,6 @@ def ground():
     camera((0.2, -2.6, 3.2), (0.6, 7.5, 0), lens=40, fstop=1.8, focus=7.6)
 
 
-{"hero": hero, "code": code, "counsel": counsel, "space": space, "ground": ground}[SCENE]()
+{"hero": hero, "hero_land": lambda: hero(False), "code": code, "counsel": counsel, "space": space, "ground": ground}[SCENE]()
 bpy.context.scene.render.filepath = OUT
 bpy.ops.render.render(write_still=True)

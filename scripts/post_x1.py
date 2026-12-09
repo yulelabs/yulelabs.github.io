@@ -2,7 +2,7 @@
 
 Usage: python3 scripts/post_x1.py <render_dir> <out_dir>
 
-Expects <render_dir>/final_{hero,code,counsel,space,ground}.png from
+Expects <render_dir>/final_{hero,hero_land,code,counsel,space,ground}.png from
 scripts/render_x1.py. Writes WebP images, the Open Graph card, and favicons.
 """
 import sys
@@ -49,18 +49,20 @@ def mark(img, cx, cy, s, color=(237, 237, 237), seed=ICE):
 
 
 # -- section images
-sizes = {"hero": (2400, 1350), "code": (1200, 1200), "counsel": (1200, 1200),
+sizes = {"hero_land": (2400, 1350), "code": (1200, 1200), "counsel": (1200, 1200),
          "space": (1200, 1200), "ground": (1200, 1200)}
 for name, size in sizes.items():
     im = Image.open(src / f"final_{name}.png").convert("RGB")
     a = glow(im, radius=im.width / 90, amount=0.9)
     img = finish(a).resize(size, Image.LANCZOS)
-    img.save(out / f"{name}.webp", quality=82, method=6)
-    if name == "hero":
+    base = "hero" if name == "hero_land" else name  # the page draws the seed live
+    img.save(out / f"{base}.webp", quality=82, method=6)
+    if base == "hero":
         img.resize((1200, 675), Image.LANCZOS).save(out / "hero-small.webp", quality=80, method=6)
 
 # -- Open Graph card (1200x630)
-hero = Image.open(out / "hero.webp").convert("RGB")
+# the card keeps the rendered seed, since it cannot move
+hero = finish(glow(Image.open(src / "final_hero.png").convert("RGB"), 2560 / 90, 0.9))
 card = hero.resize((1200, 675), Image.LANCZOS).crop((0, 22, 1200, 652))
 shade = Image.new("L", card.size, 0)
 ImageDraw.Draw(shade).rectangle((0, 0, 1200, 630), fill=90)

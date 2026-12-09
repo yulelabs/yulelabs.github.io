@@ -30,6 +30,7 @@
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
+<canvas class="sparks" aria-hidden="true"></canvas>
 <a class="skip" href="#origin">Skip to content</a>
 
 <header class="bar">
@@ -53,6 +54,15 @@
       <source media="(max-width: 899px)" srcset="/assets/img/x1/hero-small.webp">
       <img src="/assets/img/x1/hero.webp" alt="" width="2400" height="1350" fetchpriority="high">
     </picture>
+    <div class="orb" aria-hidden="true">
+      <svg viewBox="-100 -100 200 200">
+        <defs><radialGradient id="halo"><stop offset="0" stop-color="#7cf7ff" stop-opacity=".6"/><stop offset=".3" stop-color="#7cf7ff" stop-opacity=".14"/><stop offset="1" stop-color="#7cf7ff" stop-opacity="0"/></radialGradient></defs>
+        <g class="o-r2"><g class="spin-slow"><circle r="70.4" class="ring faint"/><circle r="70.4" class="ring arc"/><circle cx="70.4" r="1.5" class="sat"/></g></g>
+        <g class="o-r1"><g class="spin"><circle r="40.9" class="ring"/><circle cy="-40.9" r="1.7" class="sat"/></g></g>
+        <g class="o-el"><g transform="rotate(-28)"><ellipse rx="56" ry="16" class="ring faint"/><circle r="1.9" class="sat ice"><animateMotion dur="11s" repeatCount="indefinite" path="M56,0 A56,16 0 1,1 -56,0 A56,16 0 1,1 56,0"/></circle></g></g>
+        <g class="o-seed"><circle r="36" fill="url(#halo)" class="halo"/><circle r="7.3" class="core"/></g>
+      </svg>
+    </div>
     <div class="hero-text">
       <p class="mono" data-reveal>00 — signal</p>
       <h1 id="h-signal" data-decode>we grow what<br>has not been named yet<span class="cursor" aria-hidden="true"></span></h1>
@@ -101,7 +111,7 @@
   <section class="intel" data-index="03" aria-labelledby="h-intel">
     <canvas aria-hidden="true"></canvas>
     <p class="label mono"><span class="n">03</span> intelligence</p>
-    <h2 id="h-intel" data-reveal>We no longer work alone.</h2>
+    <h2 id="h-intel" data-reveal data-decode>We no longer work alone.</h2>
     <ol class="verse">
       <li>Something learns beside us:</li>
       <li>in the software we write,</li>
@@ -110,11 +120,11 @@
       <li>in the seasons we read.</li>
     </ol>
     <p class="turn" data-reveal>It does not replace the hand.<br><span class="ice">It extends it.</span></p>
-    <div class="signals" data-reveal>
-      <div><span class="mono">ai · code</span><p>Systems that learn the shape of your work and grow with it.</p></div>
-      <div><span class="mono">ai · counsel</span><p>Patterns surfaced early, before questions harden into problems.</p></div>
-      <div><span class="mono">ai · land</span><p>Water that listens to the weather. Harvests read before they ripen.</p></div>
-      <div><span class="mono">ai · stay</span><p>Rooms that quietly remember how you like to arrive.</p></div>
+    <div class="signals">
+      <div data-reveal style="--d:0s"><span class="mono">ai · code</span><p>Systems that learn the shape of your work and grow with it.</p></div>
+      <div data-reveal style="--d:.12s"><span class="mono">ai · counsel</span><p>Patterns surfaced early, before questions harden into problems.</p></div>
+      <div data-reveal style="--d:.24s"><span class="mono">ai · land</span><p>Water that listens to the weather. Harvests read before they ripen.</p></div>
+      <div data-reveal style="--d:.36s"><span class="mono">ai · stay</span><p>Rooms that quietly remember how you like to arrive.</p></div>
     </div>
   </section>
 
@@ -128,7 +138,7 @@
 
   <section id="contact" data-index="05" aria-labelledby="h-contact">
     <p class="label mono"><span class="n">05</span> contact</p>
-    <h2 id="h-contact" data-reveal>Two ways in.</h2>
+    <h2 id="h-contact" data-reveal data-decode>Two ways in.</h2>
     <div class="doors">
       <div class="door" data-reveal>
         <p class="mono ice">in signal</p>
