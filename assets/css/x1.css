@@ -127,7 +127,7 @@ section { position: relative; padding: clamp(7rem, 18vh, 12rem) var(--pad); }
 /* footer & hidden doors */
 footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; padding: 2rem var(--pad) 4.5rem; border-top: 1px solid var(--line); }
 .hidden-doors { display: flex; gap: 1.1rem; }
-.hidden-doors a { color: #1a1a1a; font-size: 1rem; line-height: 1; padding: .3rem; transition: color 1.5s; }
+.hidden-doors a { color: #3d3d3d; font-size: 1rem; line-height: 1; padding: .3rem; transition: color 1.5s; }
 .hidden-doors a:hover, .hidden-doors a:focus-visible { color: var(--ice); }
 
 /* ---------- reveal (only when JS is running) */
