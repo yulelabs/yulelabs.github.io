@@ -4,6 +4,7 @@
   var doc = document.documentElement;
   var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var finePointer = window.matchMedia("(pointer: fine)").matches;
+  var vel = 0;
   var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
   var vw = window.innerWidth, vh = window.innerHeight;
   var mouse = { x: -1e4, y: -1e4, moved: false };
@@ -107,61 +108,80 @@
   var heroImg = hero && hero.querySelector("img");
   var heroText = hero && hero.querySelector(".hero-text");
   var orb = hero && hero.querySelector(".orb");
+  var bar = document.querySelector(".bar");
   var REST = { x: 0.5584, y: 0.3649 };            // where the seed sits in the render (from Blender)
+  if (orb) document.body.appendChild(orb);        // fixed, so it can leave the hero and dock
   var layers = orb ? [
-    { el: orb.querySelector(".o-seed"), k: 0.11, amt: 1.0 },
-    { el: orb.querySelector(".o-r1"), k: 0.065, amt: 0.82 },
-    { el: orb.querySelector(".o-el"), k: 0.05, amt: 0.7 },
-    { el: orb.querySelector(".o-r2"), k: 0.036, amt: 0.58 }
+    { el: orb.querySelector(".o-seed"), k: 0.11, amt: 1.0, spin: 0 },
+    { el: orb.querySelector(".o-r1"), k: 0.065, amt: 0.82, spin: 0.12 },
+    { el: orb.querySelector(".o-el"), k: 0.05, amt: 0.7, spin: 0.06 },
+    { el: orb.querySelector(".o-r2"), k: 0.036, amt: 0.58, spin: -0.08 }
   ] : [];
   layers.forEach(function (l) { l.x = 0; l.y = 0; });
   var heroOff = { x: 0, y: 0 }, para = { x: 0, y: 0 };
+  var smoothstep = function (x) { return x * x * (3 - 2 * x); };
 
   function heroFrame(t) {
     if (!hero || !heroImg) return;
-    var W = hero.clientWidth, H = hero.clientHeight;
+    var W = hero.clientWidth, H = hero.clientHeight, sy = window.scrollY;
     var iw = heroImg.naturalWidth || 2400, ih = heroImg.naturalHeight || 1350;
     var s0 = Math.max(W / iw, H / ih), dw = iw * s0, dh = ih * s0;
-    var p = clamp(window.scrollY / H, 0, 1);
+    var p = clamp(sy / H, 0, 1);
     var S = 1.06 + 0.12 * p;
+    var hr = hero.getBoundingClientRect();
 
     // where the seed rests, in hero coordinates, before parallax
     var rx = (W - dw) / 2 + REST.x * dw, ry = (H - dh) / 2 + REST.y * dh;
 
-    // the cursor pulls the seed; without a cursor it wanders
-    var tx, ty, R = 0.1 * W;
-    var hr = hero.getBoundingClientRect();
+    // 0 = living in the hero, 1 = docked in the corner
+    var dock = smoothstep(clamp((sy - H * 0.22) / (H * 0.5), 0, 1));
+
+    // in the hero the cursor pulls the seed; without a cursor it wanders
+    var mx, my, R = 0.1 * W;
     if (mouse.moved && finePointer && mouse.y < hr.bottom) {
-      tx = (mouse.x - hr.left - rx) * 0.32; ty = (mouse.y - hr.top - ry) * 0.32;
-      var len = Math.sqrt(tx * tx + ty * ty);
-      if (len > R) { tx *= R / len; ty *= R / len; }
+      mx = (mouse.x - hr.left - rx) * 0.32; my = (mouse.y - hr.top - ry) * 0.32;
+      var len = Math.sqrt(mx * mx + my * my);
+      if (len > R) { mx *= R / len; my *= R / len; }
     } else {
-      tx = Math.sin(t * 0.00031) * 0.025 * W; ty = Math.cos(t * 0.00023) * 0.018 * W;
+      mx = Math.sin(t * 0.00031) * 0.025 * W; my = Math.cos(t * 0.00023) * 0.018 * W;
     }
-    if (still) { tx = ty = 0; }
-    heroOff.x += (tx - heroOff.x) * 0.06; heroOff.y += (ty - heroOff.y) * 0.06;
+    if (still) { mx = my = 0; }
+    heroOff.x += (mx - heroOff.x) * 0.06; heroOff.y += (my - heroOff.y) * 0.06;
     para.x = -heroOff.x * 0.14; para.y = -heroOff.y * 0.1 + p * H * 0.08;
 
-    heroImg.style.transform = "translate3d(" + para.x.toFixed(2) + "px," + para.y.toFixed(2) + "px,0) scale(" + S.toFixed(4) + ")";
-    if (heroText && !still) {
-      heroText.style.transform = "translate3d(0," + (-p * 160).toFixed(1) + "px,0)";
-      heroText.style.opacity = clamp(1 - p * 1.35, 0, 1).toFixed(3);
+    if (sy < H * 1.2) {
+      heroImg.style.transform = "translate3d(" + para.x.toFixed(2) + "px," + para.y.toFixed(2) + "px,0) scale(" + S.toFixed(4) + ")";
+      if (heroText && !still) {
+        heroText.style.transform = "translate3d(0," + (-p * 160).toFixed(1) + "px,0)";
+        heroText.style.opacity = clamp(1 - p * 1.35, 0, 1).toFixed(3);
+      }
     }
 
-    if (orb) {
-      // the image scales about the hero centre, then shifts; follow it
-      var cx = W / 2, cy = H / 2;
-      var ox = cx + S * (rx - cx) + para.x, oy = cy + S * (ry - cy) + para.y;
-      var size = dw * S * 0.2, unit = size / 200;
-      orb.style.width = orb.style.height = size.toFixed(1) + "px";
-      orb.style.transform = "translate3d(" + (ox - size / 2).toFixed(1) + "px," + (oy - size / 2).toFixed(1) + "px,0)";
-      orb.style.opacity = clamp(1 - p * 1.6, 0, 1).toFixed(3);
-      layers.forEach(function (l) {
-        l.x += (tx * l.amt - l.x) * (still ? 1 : l.k);
-        l.y += (ty * l.amt - l.y) * (still ? 1 : l.k);
-        l.el.setAttribute("transform", "translate(" + (l.x / unit).toFixed(2) + " " + (l.y / unit).toFixed(2) + ")");
-      });
-    }
+    if (!orb) return;
+    // hero state: follow the image as it scales about the hero centre and shifts
+    var cx = W / 2, cy = H / 2;
+    var hx = hr.left + cx + S * (rx - cx) + para.x, hy = hr.top + cy + S * (ry - cy) + para.y;
+    var hSize = dw * S * 0.2;
+    // docked state: small, bottom-right corner
+    var pad = bar ? parseFloat(getComputedStyle(bar).paddingRight) : 24;
+    var dSize = vw < 600 ? 76 : 104, reach = dSize * 0.36;
+    var dx = vw - pad - reach, dy = vh - 22 - reach;
+
+    var size = hSize + (dSize - hSize) * dock;
+    var ox = hx + (dx - hx) * dock, oy = hy + (dy - hy) * dock;
+    var unit = size / 200;
+    orb.style.width = orb.style.height = size.toFixed(1) + "px";
+    orb.style.transform = "translate3d(" + (ox - size / 2).toFixed(1) + "px," + (oy - size / 2).toFixed(1) + "px,0)";
+
+    // docked, it answers the scroll instead of the cursor: orbits stretch with speed
+    var lim = size * 0.18;
+    var tx = mx * (1 - dock), ty = my * (1 - dock) + clamp(-vel * 0.9, -lim, lim) * dock;
+    layers.forEach(function (l) {
+      l.x += (tx * l.amt - l.x) * (still ? 1 : l.k);
+      l.y += (ty * l.amt - l.y) * (still ? 1 : l.k);
+      l.el.setAttribute("transform", "translate(" + (l.x / unit).toFixed(2) + " " + (l.y / unit).toFixed(2) + ")" +
+        (l.spin ? " rotate(" + (sy * l.spin).toFixed(2) + ")" : ""));
+    });
   }
 
   /* ================================================== sections glide past */
@@ -187,7 +207,7 @@
   var num = idx && idx.querySelector(".n"), line = idx && idx.querySelector(".bar-line i");
   var river = document.querySelector(".river");
   var riverAnim = river && river.getAnimations ? river.getAnimations()[0] : null;
-  var lastY = window.scrollY, vel = 0;
+  var lastY = window.scrollY;
   function chromeFrame() {
     var y = window.scrollY;
     vel += ((y - lastY) - vel) * 0.15;
@@ -205,11 +225,11 @@
     }
   }
 
-  /* ================================================== sparks: stars + cursor trail */
+  /* ================================================== sparks: twinkling stars */
   var sky = document.querySelector(".sparks");
   var sctx = sky && sky.getContext && sky.getContext("2d");
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
-  var stars = [], trail = [], lastSpawn = 0, lastMouse = { x: 0, y: 0 };
+  var stars = [];
   function sizeSky() {
     if (!sctx) return;
     sky.width = vw * dpr; sky.height = vh * dpr;
@@ -238,25 +258,6 @@
         sctx.lineWidth = 0.5;
         sctx.beginPath(); sctx.moveTo(s.x - 5, y); sctx.lineTo(s.x + 5, y); sctx.moveTo(s.x, y - 5); sctx.lineTo(s.x, y + 5); sctx.stroke();
       }
-    }
-    // cursor trail
-    if (finePointer && mouse.moved) {
-      var dx = mouse.x - lastMouse.x, dy = mouse.y - lastMouse.y;
-      if (t - lastSpawn > 22 && dx * dx + dy * dy > 9) {
-        trail.push({ x: mouse.x + (Math.random() - .5) * 6, y: mouse.y + (Math.random() - .5) * 6,
-          vx: (Math.random() - .5) * 0.25, vy: -Math.random() * 0.3 - 0.05, life: 0, max: 700 + Math.random() * 600,
-          r: Math.random() * 0.9 + 0.4, ice: Math.random() < 0.35 });
-        lastSpawn = t;
-      }
-      lastMouse.x = mouse.x; lastMouse.y = mouse.y;
-    }
-    for (var j = trail.length - 1; j >= 0; j--) {
-      var q = trail[j];
-      q.life += 16; q.x += q.vx; q.y += q.vy;
-      if (q.life > q.max) { trail.splice(j, 1); continue; }
-      var f = 1 - q.life / q.max, al = (f * f * 0.55).toFixed(3);
-      sctx.fillStyle = q.ice ? "rgba(124,247,255," + al + ")" : "rgba(237,237,237," + al + ")";
-      sctx.beginPath(); sctx.arc(q.x, q.y, q.r * f + 0.2, 0, 6.283); sctx.fill();
     }
   }
 
@@ -332,7 +333,7 @@
   doc.classList.add("motion-ready");
 
   if (still) {
-    window.addEventListener("scroll", chromeFrame, { passive: true });
+    window.addEventListener("scroll", function () { chromeFrame(); heroFrame(now); }, { passive: true });
     chromeFrame();
     if (orb) orb.querySelector("svg").pauseAnimations();
     if (cv) cv.parentElement.addEventListener("pointermove", fieldFrame);
@@ -343,7 +344,7 @@
     now = t;
     if (!document.hidden) {
       stepSmooth();
-      if (window.scrollY < vh * 1.2) heroFrame(t);
+      heroFrame(t);
       sectionsFrame();
       chromeFrame();
       skyFrame(t);
