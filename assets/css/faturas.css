@@ -37,6 +37,16 @@ figcaption, .cap { margin-top: 1rem; color: var(--dim); font-size: .92rem; max-w
 .hide-spots span { font-family: var(--mono); font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); border: 1px dashed #333; padding: .55rem .8rem; }
 .hide-spots span.missing { color: #e0a43a; border-color: #5a4318; }
 
+/* ---------- the film */
+.como-head { display: grid; gap: clamp(2.5rem, 5vw, 5rem); align-items: center; }
+.como-head .lede { color: var(--dim); text-shadow: none; margin-top: 1.6rem; }
+@media (min-width: 900px) { .como-head { grid-template-columns: minmax(0, 1fr) minmax(0, 22rem); } }
+.film { margin: 0; justify-self: center; width: min(100%, 22rem); }
+.film video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; background: #000; border: 1px solid #222; border-radius: 22px;
+  box-shadow: 0 50px 140px -40px rgba(124, 247, 255, .25), 0 30px 80px -30px #000; }
+.film figcaption { font-size: .88rem; }
+.film figcaption .mono { color: var(--ice); margin-right: .5rem; }
+
 /* ---------- steps */
 .steps { display: grid; gap: clamp(6rem, 16vh, 10rem); }
 .step { display: grid; gap: clamp(2rem, 4vw, 4rem); align-items: center; }
