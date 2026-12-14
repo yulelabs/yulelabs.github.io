@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Faturas · YuleLabs: as faturas do mês, prontas para o contabilista</title>
+<meta name="description" content="Uma pequena app para quem tem um pequeno negócio: reencaminhas as faturas por email, o Claude lê-as, e no fim do mês as pastas para o contabilista estão prontas.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="YuleLabs">
+<meta property="og:title" content="Faturas · as faturas do mês, prontas para o contabilista">
+<meta property="og:description" content="Reencaminha as faturas por email. O Claude lê-as. No fim do mês as pastas estão prontas.">
+<meta property="og:image" content="https://www.yulelabs.com/assets/img/faturas/app-documentos.webp">
+<meta property="og:locale" content="pt_PT">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/x1/icon-32.png" sizes="32x32">
+<link rel="icon" href="/assets/img/x1/icon-512.png" sizes="512x512">
+<link rel="apple-touch-icon" href="/assets/img/x1/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400&family=Geist+Mono:wght@400&display=swap">
+<link rel="preload" as="image" href="/assets/img/faturas/app-documentos.webp">
+<link rel="stylesheet" href="/assets/css/x1.css">
+<link rel="stylesheet" href="/assets/css/faturas.css">
+<script>document.documentElement.classList.add("js")</script>
+</head>
+<body>
+<canvas class="sparks" aria-hidden="true"></canvas>
+<a class="skip" href="#dor">Saltar para o conteúdo</a>
+
+<header class="bar">
+  <a class="brand" href="/pt/" aria-label="YuleLabs, início">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="16" rx="13" ry="4.4" fill="none" stroke="#ededed" stroke-width="1.3" transform="rotate(-28 16 16)"/><circle cx="16" cy="16" r="3.4" fill="#7cf7ff"/></svg>
+    YULELABS
+  </a>
+  <div class="bar-right">
+    <span class="clock mono" aria-hidden="true"></span>
+    <span class="mono">faturas</span>
+  </div>
+</header>
+
+<div class="index mono" aria-hidden="true"><span class="n">00</span><span class="bar-line"><i></i></span><span>05</span></div>
+
+<main>
+  <!-- 00 -->
+  <section class="f-hero" data-index="00" aria-labelledby="h-top">
+    <div>
+      <p class="mono" data-reveal>00 · faturas</p>
+      <h1 id="h-top" data-reveal data-decode>As faturas do mês, prontas para o contabilista<span class="cursor" aria-hidden="true"></span></h1>
+      <p class="lede" data-reveal style="--d:.3s"><b>Uma pequena app para quem tem um pequeno negócio</b> e perde horas, todos os meses, à procura de faturas no email, no WhatsApp e no bolso do casaco. Reencaminhas. O Claude lê. No fim do mês, as pastas estão feitas.</p>
+      <div class="ctas" data-reveal style="--d:.5s">
+        <a class="btn" href="mailto:yulelabs.com@gmail.com?subject=Faturas%20-%20quero%20experimentar">Quero experimentar <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="link-quiet" href="#como">Ver como funciona ↓</a>
+      </div>
+    </div>
+    <div class="hero-shot" data-reveal style="--d:.2s">
+      <figure class="shot">
+        <img src="/assets/img/faturas/app-documentos.webp" width="1600" height="872" alt="A lista de documentos da app Faturas: data, entidade, número, tipo, total, pasta do contabilista e estado de cada fatura de novembro">
+      </figure>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section id="dor" data-index="01" aria-label="A dor">
+    <p class="label mono"><span class="n">01</span> a dor</p>
+    <ol class="verse">
+      <li>Uma fatura no email.</li>
+      <li style="--i:1">Outra no WhatsApp. <span class="quiet">Um talão no bolso do casaco.</span></li>
+      <li style="--i:2">O recibo que paga a fatura chega três semanas depois.</li>
+      <li style="--i:3">No fim do mês, o contabilista pede tudo.</li>
+      <li style="--i:4">E tu passas a noite à procura.</li>
+    </ol>
+    <div class="hide-spots" data-reveal aria-label="Onde as faturas se perdem">
+      <span>caixa de entrada</span><span>promoções</span><span>whatsapp</span><span>conta pessoal</span><span>área de cliente do fornecedor</span><span>zip da amazon</span><span>porta-luvas</span><span class="missing">a que faltou</span>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="como" data-index="02" aria-labelledby="h-como">
+    <p class="label mono"><span class="n">02</span> como funciona</p>
+    <h2 id="h-como" data-reveal data-decode>Quatro passos. Dois são teus.</h2>
+    <div class="steps" style="margin-top:clamp(4rem,10vh,7rem)">
+
+      <article class="step">
+        <div class="step-text" data-reveal>
+          <span class="step-n">01 · tu</span>
+          <h3>Reencaminha. Fotografa. Esquece.</h3>
+          <p>A app tem <b>um email só para faturas</b>. Quando chega uma, reencaminhas. Quando te dão um talão em papel, tiras uma foto e envias. Várias fotos no mesmo email? Ele separa-as.</p>
+          <ul class="ticks">
+            <li>PDFs, fotos (também HEIC do iPhone) e o próprio email</li>
+            <li>Sem anexo? Segue o link de download, ou guarda o email</li>
+            <li>Zips de faturas (ex.: Amazon) abertos um a um</li>
+            <li>Só lê o que vem dos teus endereços</li>
+          </ul>
+        </div>
+        <div class="intake" data-reveal style="--d:.15s">
+          <div class="mail-card" aria-label="Exemplo de email reencaminhado">
+            <div class="row"><span class="mono">de</span><span>eu</span></div>
+            <div class="row"><span class="mono">para</span><span>faturas@…</span></div>
+            <div class="row"><span class="mono">assunto</span><span>Fwd: A sua fatura de novembro</span></div>
+            <div class="body">Esta é da oficina, é da carrinha.<br>O talão do gasóleo vai em foto.</div>
+            <div class="att"><span><i>PDF</i>FT_2026_0458.pdf</span><span><i>JPG</i>IMG_7812.jpg</span></div>
+            <div class="sent">enviado · 2 documentos</div>
+          </div>
+          <figure class="shot bare">
+            <img src="/assets/img/faturas/talao-foto.webp" width="800" height="1340" loading="lazy" alt="Foto de um talão de combustível com uma nota escrita à mão: Deslocação cliente Porto">
+          </figure>
+        </div>
+      </article>
+
+      <article class="step flip">
+        <div class="step-text" data-reveal>
+          <span class="step-n">02 · claude</span>
+          <h3>O Claude lê cada documento.</h3>
+          <p>Tipo de documento, fornecedor, NIF, número, data, IVA e total. Se houver <b>QR code da AT</b>, é lido no teu computador e manda nos valores. O Claude completa o resto e diz o grau de certeza.</p>
+          <p>O que escreveste à mão no talão (<i>“Deslocação cliente Porto”</i>) <b>passa a nota para o contabilista</b>. Notas que já usaste ficam à mão para a próxima.</p>
+        </div>
+        <figure class="shot" data-reveal style="--d:.15s">
+          <img src="/assets/img/faturas/app-foto-notas.webp" width="1600" height="881" loading="lazy" alt="Vista de um talão fotografado, à esquerda, e dos dados lidos, à direita: fornecedor, total, nota para o contabilista e campos lidos do QR code">
+        </figure>
+      </article>
+
+      <article class="step">
+        <div class="step-text" data-reveal>
+          <span class="step-n">03 · tu, só se for preciso</span>
+          <h3>Só olhas para as dúvidas.</h3>
+          <p>Uma fatura passada ao NIF errado. Uma newsletter que veio no meio. Um duplicado. Um total que não bate com o QR code. Vai tudo para <b>Atenção</b>, com o motivo escrito.</p>
+          <p>Corriges, aceitas ou arquivas. O resto não precisa de ti.</p>
+        </div>
+        <figure class="shot" data-reveal style="--d:.15s">
+          <img src="/assets/img/faturas/app-atencao.webp" width="1600" height="451" loading="lazy" alt="Separador Atenção com dois documentos: uma fatura com o NIF do adquirente errado e um email promocional que não é documento contabilístico">
+        </figure>
+      </article>
+
+      <article class="step wide">
+        <div class="step-text" data-reveal>
+          <div><span class="step-n">04 · app</span>
+          <h3>As pastas do contabilista, feitas.</h3></div>
+          <div>
+          <p>Um clique em <b>Gerar pacote</b> e tens as pastas na mesma árvore que o contabilista usa (<i>Compras / 2026 / Novembro</i>), ficheiros com nomes que se leem, um resumo em CSV e um zip.</p>
+          <p>As notas e as ligações (esta fatura foi paga por aquele recibo) vão <b>impressas numa faixa por cima da primeira página</b>, sem tapar nada. O contabilista vê-as assim que abre o PDF.</p>
+          <p>Quando confirmas o envio de cada pasta, os documentos ficam <b>tratados</b>. O que chegar atrasado vai no mês seguinte, sem se perder.</p>
+          </div>
+        </div>
+        <div class="export-pair" data-reveal style="--d:.15s">
+          <figure class="shot">
+            <img src="/assets/img/faturas/app-exportar.webp" width="1600" height="853" loading="lazy" alt="Separador Exportar: pasta Compras/2026/Novembro com 8 ficheiros prontos, botões para abrir a pasta e descarregar o zip">
+          </figure>
+          <figure class="shot bare paper">
+            <img src="/assets/img/faturas/contabilista-nota.webp" width="1100" height="862" loading="lazy" alt="Fatura de uma oficina como o contabilista a recebe, com uma faixa amarela no topo: nota Viatura 12-AB-34 e ligação ao recibo que a pagou">
+          </figure>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section data-index="03" aria-label="O caminho de uma fatura">
+    <p class="label mono"><span class="n">03</span> o caminho de uma fatura</p>
+    <div class="flow" data-reveal>
+      <div>
+        <h4>entra</h4>
+        <ul>
+          <li>Email reencaminhado <small>de qualquer conta tua</small></li>
+          <li>Foto de um talão <small>tirada no momento</small></li>
+          <li>Partilha do WhatsApp <small>para o email</small></li>
+          <li>Arrastar ficheiros <small>PDF, fotos, zip</small></li>
+        </ul>
+      </div>
+      <div class="arrow-col" aria-hidden="true"><span>→</span></div>
+      <div class="core">
+        <h4>faturas</h4>
+        <ul>
+          <li>lê o QR code da AT</li>
+          <li>o Claude extrai e classifica</li>
+          <li>separa vários talões numa foto</li>
+          <li>liga fatura ⇄ recibo ⇄ nota de crédito</li>
+          <li>avisa o que está estranho</li>
+        </ul>
+      </div>
+      <div class="arrow-col" aria-hidden="true"><span>→</span></div>
+      <div>
+        <h4>sai</h4>
+<pre class="tree"><b>export/2026-12-01/</b>
+├─ <b>Compras/2026/Novembro/</b>
+│  ├─ 2026-11-04_Energia_FT-88412.pdf
+│  ├─ 2026-11-15_Oficina_FT-0458.pdf <i>✎</i>
+│  └─ 2026-11-18_Combustiveis_FS-77812.pdf <i>✎</i>
+├─ <b>Banco/2026/Novembro/</b>
+├─ resumo.csv
+└─ pacote.zip</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section data-index="04" aria-labelledby="h-det">
+    <p class="label mono"><span class="n">04</span> os detalhes que poupam a noite</p>
+    <h2 id="h-det" data-reveal data-decode>Pequeno. Mas pensado.</h2>
+    <div class="signals details">
+      <div data-reveal><span class="mono">qr code at</span><p>Os valores do QR code fiscal ganham sempre. Se o Claude ler outro total, avisa.</p></div>
+      <div data-reveal style="--d:.08s"><span class="mono">ligações</span><p>A fatura e o recibo que a paga ficam ligados, mesmo que cheguem em semanas diferentes.</p></div>
+      <div data-reveal style="--d:.16s"><span class="mono">duplicados</span><p>A mesma fatura enviada duas vezes fica guardada uma só vez.</p></div>
+      <div data-reveal style="--d:.24s"><span class="mono">notas</span><p>Escreves à pressa, a ortografia é corrigida (só acentos e gralhas). Os números ficam como os puseste.</p></div>
+      <div data-reveal><span class="mono">ecrã inteiro</span><p>Revês o mês documento a documento, com ← e →, sem rato.</p></div>
+      <div data-reveal style="--d:.08s"><span class="mono">custo</span><p>Pagas a IA ao uso, com um teto mensal que escolhes. Atingido o teto, os documentos esperam.</p></div>
+      <div data-reveal style="--d:.16s"><span class="mono">no teu computador</span><p>A app e os teus documentos ficam na tua máquina. Só o documento a ler, e o texto do email, vai ao Claude.</p></div>
+      <div data-reveal style="--d:.24s"><span class="mono">nada às escondidas</span><p>A app não envia nada ao contabilista. Prepara, tu confirmas.</p></div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section class="f-cta" id="contacto" data-index="05" aria-labelledby="h-cta">
+    <p class="label mono"><span class="n">05</span> para quem tem a mesma dor</p>
+    <h2 id="h-cta" data-reveal data-decode>Fiz isto porque me esquecia das faturas.</h2>
+    <p class="lede" data-reveal style="--d:.2s;max-width:40rem;margin-top:2rem">Tenho uma pequena empresa. Todos os meses perdia horas a juntar faturas perdidas no email e noutros sítios, a ordená-las e a escrever notas para o contabilista. Agora reencaminho e esqueço. Se tens a mesma dor, escreve-me.</p>
+    <a class="mail" href="mailto:yulelabs.com@gmail.com?subject=Faturas%20-%20quero%20experimentar" data-reveal>yulelabs.com@gmail.com <span class="arrow" aria-hidden="true">→</span></a>
+    <div class="honest" data-reveal>
+      <p><b>Para quem é</b>Sócios-gerentes, empresários em nome individual e pequenas equipas que tratam das próprias despesas e as entregam a um contabilista.</p>
+      <p><b>O que ainda não faz</b>Só trata de despesas, não de vendas. Não envia nada sozinho: o upload para o programa do contabilista continua a ser teu, mas demora minutos.</p>
+    </div>
+    <p class="coda" data-reveal>Menos papel perdido.<span>Mais noites livres.</span></p>
+  </section>
+</main>
+
+<footer>
+  <span class="mono">© 2026 YuleLabs, Lda · Portugal · everywhere</span>
+  <span class="mono">imagens com dados fictícios</span>
+</footer>
+
+<script src="/assets/js/x1.js" defer></script>
+</body>
+</html>
