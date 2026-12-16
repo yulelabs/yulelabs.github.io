@@ -110,6 +110,53 @@ figcaption, .cap { margin-top: 1rem; color: var(--dim); font-size: .92rem; max-w
 .signals.details div { background: #000; }
 .signals.details p { color: #cfcfcf; }
 
+/* ---------- video chapters */
+.chapters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin-top: 2rem; background: var(--line); border: 1px solid var(--line); }
+@media (min-width: 640px) { .chapters { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.chapters button { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; padding: .8rem .9rem; border: 0; background: #000; color: var(--fg); font: inherit; font-size: .95rem; text-align: left; cursor: pointer; transition: background .3s, color .3s; }
+.chapters button:hover, .chapters button:focus-visible { background: #07181a; color: var(--ice); }
+.chapters i { font-family: var(--mono); font-style: normal; font-size: .68rem; color: var(--dim); }
+
+/* ---------- the cool part: one thing the app does alone per row */
+.cool-lede { color: var(--dim); text-shadow: none; max-width: 38rem; margin-top: 1.6rem; }
+.cools { display: grid; gap: clamp(5rem, 13vh, 9rem); margin-top: clamp(4rem, 10vh, 7rem); }
+.cool { display: grid; gap: clamp(2rem, 4vw, 4rem); align-items: center; }
+.cool > * { min-width: 0; }
+@media (min-width: 1000px) {
+  .cool { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); }
+  .cool:nth-child(even) { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); }
+  .cool:nth-child(even) .cool-text { order: 2; }
+}
+.cool h3 { margin: .8rem 0 1rem; font-weight: 300; font-size: clamp(1.7rem, 3.2vw, 2.8rem); letter-spacing: -.03em; line-height: 1.08; }
+.cool p { margin: 0 0 1rem; color: var(--dim); max-width: 30rem; }
+.cool p b { color: var(--fg); font-weight: 400; }
+.cool p.try { color: var(--ice); }
+.cool p.fine { font-size: .86rem; }
+
+.compare { position: relative; width: min(100%, 27rem); justify-self: center; border: 1px solid #222; background: #000; overflow: hidden; box-shadow: 0 50px 140px -40px rgba(124, 247, 255, .25); }
+.compare img { display: block; width: 100%; height: auto; }
+.compare .before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+.compare .bar-x { position: absolute; top: 0; bottom: 0; left: var(--x); width: 2px; margin-left: -1px; background: var(--ice); box-shadow: 0 0 24px var(--ice); pointer-events: none; }
+.compare .bar-x::after { content: "↔"; position: absolute; top: 50%; left: 50%; width: 2.6rem; height: 2.6rem; margin: -1.3rem; border-radius: 50%; display: grid; place-items: center; background: var(--ice); color: #000; font-family: var(--mono); font-style: normal; }
+.compare .tag { position: absolute; bottom: .8rem; padding: .35rem .6rem; background: rgba(0, 0, 0, .75); color: var(--fg); font-family: var(--mono); font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; pointer-events: none; }
+.compare .tag.l { left: .8rem; }
+.compare .tag.r { right: .8rem; }
+.compare input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.compare:focus-within { outline: 1px solid var(--ice); outline-offset: 4px; }
+
+.sorts { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); }
+.sorts li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) 9.5rem; gap: .3rem 1.2rem; align-items: baseline; padding: 1.15rem 1.3rem; border-bottom: 1px solid var(--line); }
+.sorts li:last-child { border-bottom: 0; }
+.sorts span { color: var(--dim); }
+.sorts b { font-weight: 400; color: var(--fg); }
+.sorts b::before { content: "→ "; color: var(--ice); font-family: var(--mono); }
+.sorts i { font-family: var(--mono); font-style: normal; font-size: .68rem; letter-spacing: .06em; color: var(--ice); text-align: right; }
+.sorts i.ask { color: #e0a43a; }
+@media (max-width: 640px) { .sorts li { grid-template-columns: 1fr auto; } .sorts b { grid-column: 1 / -1; grid-row: 2; } }
+
+.stack { display: grid; }
+.stack .paper { width: 78%; margin: -12% 0 0 auto; }
+
 /* ---------- honest notes */
 .honest { display: grid; gap: 1.2rem 3rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); margin-top: 3rem; }
 .honest p { margin: 0; color: var(--dim); }
